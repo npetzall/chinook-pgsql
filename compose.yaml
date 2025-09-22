@@ -1,0 +1,33 @@
+services:
+  pgsql:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  
+  schemaspy:
+    image: schemaspy/schemaspy:snapshot
+    command: -t pgsql11 -db chinook -u postgres -p chinook!23€ --host pgsql
+    volumes:
+      - output:/output
+    depends_on:
+      pgsql:
+        condition: service_healthy
+
+  http:
+    image: python:3.13.7-alpine3.22
+    command: python3 -m http.server 8888 -d /output
+    volumes:
+      - output:/output
+    ports:
+      - 8888:8888
+    depends_on:
+      schemaspy:
+        condition: service_completed_successfully
+
+volumes:
+  output:
