@@ -11,7 +11,7 @@ services:
   
   schemaspy:
     image: schemaspy/schemaspy:snapshot
-    command: -t pgsql11 -db chinook -u postgres -p chinook!23€ --host pgsql
+    command: -t pgsql11 -db database -u postgres -p chinook!23€ --host pgsql
     volumes:
       - output:/output
     depends_on:
